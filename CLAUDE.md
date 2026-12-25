@@ -36,13 +36,19 @@ Temiz plaka → geceye çevir → enhancement → Otsu ile karakterleri ayır �
 | `plakalar/plaka1.png` | 34 TP 2631 (8 karakter) |
 | `plakalar/plaka2.png` | 38 VU 055 (7 karakter) |
 | `plakalar/plaka3.png` | 06 CD 5803 (8 karakter) |
+| `gercek_plakalar/gercek1-5.png` | Gerçekten bozuk 5 fotoğrafın 480×100 gri kırpması (7.2) |
+| `gercek_plakalar/gercek1-5_foto.png` | Aynı fotoğrafların renkli hali |
+| `gercek_plakalar/gercek1_orijinal.jpg` | ELECPWD'nin kırpılmamış fotoğrafı (hazırlık örneği) |
 | `CLAUDE.md` | Bu rehber |
 
-Plakalar Wikimedia Commons'tan alındı; önceden kırpıldı, 480×100 boyutuna getirildi ve griye çevrildi. Bu hazırlığın kodu notebook'ta yok. Kaynak ve lisanslar notebook'un 9. bölümünde; **CC BY-SA olanlarda atıf zorunlu, silme.**
+Plakalar Wikimedia Commons'tan alındı; önceden kırpıldı, 480×100 boyutuna getirildi ve griye çevrildi. Bu hazırlığın kodu notebook'ta yok (7.2'de gerçek fotoğraflardan ELECPWD için örneği var). Kaynak ve lisanslar notebook'un 9. bölümünde; **CC BY-SA olanlarda atıf zorunlu, silme.**
 
 **Slaytlar bu klasörde değil:** https://claude.ai/artifact/XyBT3FiukpLEpbocjwPoSY
-- 22 slayt, İngilizce, konuşmacı notları var.
+- 27 slayt, İngilizce, konuşmacı notları var.
 - Sunum şu an sahibine özel. Açabilmek için sahibinin **paylaşması**, değiştirebilmek için düzenleme yetkisi vermesi gerekir.
+- Her teknik adım adım kartlarla anlatılır: beyaz = girdi, mavi = enhancement, sarı = Otsu ve karakterler. Alttaki şerit hangi aşamada olduğumuzu gösterir.
+- Sunumdan ayrı, isteğe bağlı interaktif eşik sayfası: https://claude.ai/artifact/4LFS99DKrGZC9ApL2AUxdj (ayrıca paylaşılmalı).
+- **Sunumdan sonra gösterilecek canlı akış sitesi:** https://claude.ai/artifact/B8uUCatyBE22hdpgz7e4gb (ayrıca paylaşılmalı). Plaka → gece → filtre adımları → Otsu → karakterler → sonuç. Filtreler tarayıcıda notebook'taki ayarlarla hesaplanır; 98 denemede eşik, F1 ve karakter sayısı notebook'la aynı çıktı. Ayar değişirse sitedeki JavaScript de değişmeli.
 - Share › Export ile PowerPoint veya PDF olarak indirilebilir.
 
 ## 4. Kurulum ve çalıştırma
@@ -63,7 +69,7 @@ jupyter nbconvert --to notebook --execute --inplace plaka_projesi.ipynb
 Denendiği sürümler: Python 3.14, numpy 2.5.5, scipy 1.18.1, scikit-image 0.26.0, matplotlib 3.11.2.
 
 **Dikkat:**
-- `plakalar/` klasörü notebook'un yanında durmalı.
+- `plakalar/` ve `gercek_plakalar/` klasörleri notebook'un yanında durmalı.
 - Hücreleri tek tek tekrar çalıştırma, **Restart & Run All** kullan. Gürültü üreteci 3. bölümde bir kez `0` ile başlatılıyor; 6. bölüm tek başına tekrar çalışırsa gürültü ve sayılar değişir.
 - 7.1 bölümü üreteci bilerek başa sarar, böylece 6. bölümle aynı görüntüleri kullanır.
 
@@ -79,6 +85,7 @@ Denendiği sürümler: Python 3.14, numpy 2.5.5, scipy 1.18.1, scikit-image 0.26
 | 6 | Ana deney: 3 senaryo × 7 teknik × 3 plaka | |
 | 7 | Görsel karşılaştırma | |
 | 7.1 | "Neden bu seçim?" deneyleri | `ortalama_f1`, `sabit_esik`, `bolgesel_esik`, `kmeans_esik`, `homomorphic_dene` |
+| 7.2 | Girdinin hazırlanışı (ELECPWD örneği), gerçekten bozuk 5 fotoğraf, 7 teknik yan yana, aynı ayarlar | |
 | 8-9 | Yorum, sınırlılıklar, kaynaklar | |
 
 ### Gece senaryoları
@@ -118,6 +125,23 @@ A ve B ayrıca 10 farklı rastgele gürültüyle denendi. A'da Butterworth ve me
 
 **Projenin en ilginç bulgusu:** C'de gamma'nın PSNR'ı homomorphic'ten yüksek (14.7 / 12.5), ama F1'i çok daha düşük (0.74 / 0.95). Göze iyi görünen, bilgisayar için en iyisi olmayabilir.
 
+### Gerçekten bozuk fotoğraflar (7.2)
+
+Temiz halleri olmadığı için PSNR, SSIM ve F1 **hesaplanamaz**; sadece bulunan karakter sayısı var. Ayarlar değiştirilmedi.
+
+| Teknik | ELECPWD (7) | MGL825 (6) | 162859 (6) | GO6WD (5) | 1DALEJR (7) |
+|---|---|---|---|---|---|
+| Hiçbiri | 7 | 3 | 5 | 5 | 3 |
+| Gamma | 7 | 4 | 5 | 5 | 3 |
+| Hist. equalization | 6 | 2 | 4 | 0 | 2 |
+| Median | 7 | 3 | 5 | 5 | 3 |
+| Butterworth | 7 | 2 | 5 | 5 | 3 |
+| **Homomorphic** | 7 | **6** | **6** | 5 | **5** |
+| Median + Gamma | 7 | 4 | 5 | 5 | 3 |
+| Bölgesel eşik, düzeltmesiz | 8 | 6 | 6 | 5 | 6 |
+
+Toplam 31 karakterde düzeltmesiz 23, homomorphic 29. Bu fotoğraflar Flickr'dan; üçü CC BY-NC-SA (ticari kullanım yok). Atıflar notebook'un 9. bölümünde, silme. Slaytlarda 23-25.
+
 ## 7. "Neden?" sorularının cevapları
 
 | Soru | Cevap | Kanıt (7.1) |
@@ -132,6 +156,7 @@ A ve B ayrıca 10 farklı rastgele gürültüyle denendi. A'da Butterworth ve me
 | Neden γ = 0.4? | F1 0.4 ve 0.5'te neredeyse aynı, PSNR 0.4'te daha yüksek | 12.2 / 10.8 dB |
 | Neden D0 = 0.15? | Düşüğü yazıyı bulandırır, yükseği gürültüyü geçirir | F1 0.10-0.30 arasında yaklaşık sabit |
 | Neden logaritma? | Görüntü = ışık × yansıma; log çarpımı toplama çevirir | Logsuz 0.93, tam yöntem 0.95 |
+| Gerçek fotoğraflarda neden homomorphic öne çıkıyor? | 7 teknik de denendi; asıl sorun eşit olmayan zemin, onu hedefleyen tek teknik bu | 7.2: 31 karakterde 29, düzeltmesiz 23 |
 | Neden aynalama? | FFT görüntüyü tekrar ediyor sayar; aydınlık sol ve karanlık sağ kenar sahte sıçrama yapar | Aynasız 0.84, tam yöntem 0.95 |
 
 Region growing, mean shift ve graph-based yöntemler **denenmedi**, mantıken elendi. Denenmiş gibi anlatılmamalı.
@@ -142,7 +167,8 @@ Region growing, mean shift ve graph-based yöntemler **denenmedi**, mantıken el
 - Butterworth bu veride Gaussian low-pass'tan iyi değil, F1'leri aynı (0.98). Seçme nedeni keskinliğin `n` ile ayarlanabilmesi.
 - Homomorphic σ'ya duyarlı: 0.01'de 0.95, 0.02'de 0.80. 3. plakada bir karakteri kaçırıyor. Gürültüyü silmez.
 - Ayarlar, test edilen aynı 3 plaka üzerinde deneyerek seçildi.
-- Sadece 3 plaka var, hepsi açık zemin üzerine koyu yazılı. Gece etkisi yapay.
+- Ana deneyde sadece 3 plaka var, hepsi açık zemin üzerine koyu yazılı. Gece etkisi yapay.
+- Gerçek fotoğraf sayısı az (5), kırpma elle yapıldı ve ölçü sadece karakter sayısı. 1DALEJR tam çözülemedi.
 
 **Sık yapılan hata:** "Median ve gamma'da sıra önemli" demeyin. Gamma piksellerin sıralamasını değiştirmediği için iki sırada da sonuç aynı.
 
@@ -150,33 +176,38 @@ Region growing, mean shift ve graph-based yöntemler **denenmedi**, mantıken el
 
 1. Kapak
 2. Neden gece plaka?
-3. Deneyin akışı
+3. Bir plakanın bütün yolculuğu
 4. Plakalar ve senaryolar
 5. Gecenin histograma etkisi
-6. Gamma
-7. Histogram equalization ve CDF
+6. Gamma, adım adım
+7. Histogram equalization, adım adım
 8. Neden bu ikisi?
-9. Median
+9. Median, adım adım
 10. Neden median?
-11. Butterworth
+11. Butterworth, adım adım
 12. Neden Butterworth?
-13. Homomorphic
+13. Homomorphic, adım adım
 14. Neden homomorphic?
-15. Neden segmentasyon?
-16. Otsu ile karakter ayırma
-17. Neden Otsu?
-18. Ölçütler ve nedenleri
-19. F1 sonuçları
-20. PSNR ve F1 karşılaştırması
-21. Sonuç
-22. Sınırlılıklar ve kaynaklar
+15. Enhancement'tan Otsu'ya geçiş
+16. Neden segmentasyon?
+17. Otsu, adım adım
+18. Neden Otsu?
+19. Siyah piksellerden karakterlere
+20. Ölçütler ve nedenleri
+21. F1 sonuçları
+22. PSNR ve F1 karşılaştırması
+23. Gerçekten bozuk 5 fotoğraf
+24. Gerçek fotoğrafta iki yol: sadece Otsu / homomorphic + Otsu
+25. Gerçek fotoğraflardaki sonuçlar
+26. Sonuç
+27. Sınırlılıklar ve kaynaklar
 
 ## 10. Durum ve yapılacaklar
 
 - [x] Notebook: kod, deneyler, yorumlar
 - [x] İngilizce slaytlar ve konuşmacı notları
 - [ ] Kapaktaki `[Student names]` yerine isimleri yazmak
-- [ ] Sunum süresini hocaya sormak (22 slayt 30 dakikayı geçebilir; kısaltmak için önce 8, 10 ve 12 atlanabilir)
+- [ ] Sunum süresini hocaya sormak (27 slayt 30 dakikayı geçebilir; kısaltmak için önce 8, 10 ve 12 atlanabilir)
 - [ ] PowerPoint olarak indirip açarak kontrol etmek (henüz denenmedi)
 - [ ] Final raporu
 - [ ] Hocanın sorabileceği sorulara çalışmak: özellikle notebook 4.2 ve 7.1
